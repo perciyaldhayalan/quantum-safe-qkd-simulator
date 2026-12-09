@@ -1,71 +1,181 @@
 # BB84 Quantum Key Distribution Simulator
 
-An educational Python/Qiskit project exploring BB84 prepare-and-measure quantum key distribution, basis sifting, channel noise, intercept-resend eavesdropping, and statistical experiments.
+An educational Python and Qiskit project that simulates the BB84 prepare-and-measure quantum key distribution protocol. The project explores quantum state preparation, basis matching, QBER, channel noise, intercept–resend eavesdropping and statistical validation.
 
 ## Features
 
-- BB84 state preparation and measurement with Qiskit and Qiskit Aer.
-- Z- and X-basis separation and QBER calculation.
+- BB84 quantum-state preparation and measurement using Qiskit and Qiskit Aer.
+- Z- and X-basis separation and Quantum Bit Error Rate (QBER) calculation.
 - Configurable depolarizing and bit-flip channel noise.
-- Four comparison scenarios: ideal, noise only, Eve only, and Eve plus noise.
-- Streamlit dashboard with adjustable simulation parameters, comparison chart, and CSV export.
-- Supporting scripts for error-correction demonstrations, Toeplitz hashing, sampling comparisons, and repeated-run statistical analysis.
+- Intercept–resend eavesdropping simulation.
+- Four scenario comparisons:
+  - Ideal channel
+  - Noise only
+  - Eve only
+  - Eve combined with noise
+- Interactive Streamlit dashboard.
+- Results table, comparison charts and CSV export.
+- Supporting experiments for error correction, Toeplitz hashing, sampling comparisons and repeated-run statistical analysis.
 
-## Setup (Windows PowerShell)
+## Technology Stack
 
-```powershell
-cd D:\Quantum_Safe_Simulator
+- Python 3.11
+- Qiskit
+- Qiskit Aer
+- Streamlit
+- Pandas
+- NumPy and SciPy (through the Qiskit dependencies)
+
+## Installation on Windows
+
+Open Command Prompt and navigate to the project folder:
+
+```cmd
+cd /d D:\Quantum_Safe_Simulator\qkd_simulator_v1
+```
+
+Create a virtual environment:
+
+```cmd
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+```
+
+Activate it:
+
+```cmd
+.venv\Scripts\activate
+```
+
+Upgrade pip:
+
+```cmd
 python -m pip install --upgrade pip
+```
+
+Install the required packages:
+
+```cmd
 python -m pip install -r requirements.txt
 ```
 
-If PowerShell blocks activation, run this once in the current terminal:
+## Launch the Streamlit Dashboard
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
+From the `qkd_simulator_v1` directory, run:
 
-## Run the dashboard
-
-```powershell
+```cmd
 streamlit run app.py
 ```
 
-Streamlit will print a local address, usually `http://localhost:8501`, which you can open in your browser.
+Open the local address displayed in the terminal. Usually:
 
-## Run the original command-line simulation
+`http://localhost:8501`
 
-```powershell
-python main_qkd.py
+## Dashboard Configuration
+
+The dashboard provides the following adjustable parameters:
+
+| Parameter | Available range | Default |
+|---|---:|---:|
+| Transmitted qubits | 200–5,000 | 1,000 |
+| Z-basis test-sample fraction | 0.05–0.50 | 0.20 |
+| Depolarizing probability | 0–0.10 | 0.02 |
+| Bit-flip probability | 0–0.10 | 0.01 |
+
+Click **Run four scenarios** to compare the four channel conditions.
+
+Results can be downloaded as a CSV file from the dashboard.
+
+## Project Structure
+
+```text
+qkd_simulator_v1/
+│
+├── app.py
+├── main_qkd.py
+├── requirements.txt
+├── README.md
+│
+├── bb84_qkd.py
+├── bb84_eve.py
+├── bb84_single_qubit.py
+├── first_quantum_circuit.py
+│
+├── noise_channel.py
+├── noise_validation.py
+│
+├── parameter_estimation.py
+├── phase_error_estimation.py
+├── finite_key_parameter_estimation.py
+├── finite_key_secret_key.py
+├── secret_key_estimation.py
+│
+├── error_correction.py
+├── cascade_error_correction.py
+├── privacy_amplification.py
+├── toeplitz_privacy_amplification.py
+│
+├── scaling_experiment.py
+├── integrated_finite_key_scaling.py
+├── z_sampling_30_percent_experiment.py
+├── sampling_fraction_comparison.py
+├── nested_sampling_comparison_v2.py
+├── statistical_validation_10_runs.py
+│
+└── results/
+    ├── repeat_validation.csv
+    ├── validation_summary.csv
+    └── experiment_report.md
 ```
 
-## Project structure
+## Experimental Validation
 
-- `app.py` — Streamlit interface for the four-scenario comparison.
-- `main_qkd.py` — Qiskit simulation and basis/QBER/educational parameter-estimation logic.
-- `finite_key_parameter_estimation.py`, `phase_error_estimation.py` — educational statistical estimation experiments.
-- `finite_key_secret_key.py`, `secret_key_estimation.py` — illustrative key-budget calculations.
-- `cascade_error_correction.py`, `error_correction.py` — educational reconciliation demonstrations.
-- `toeplitz_privacy_amplification.py`, `privacy_amplification.py` — hashing demonstrations.
-- Other scripts — scaling, sampling-fraction, noise, and repeated-run experiments.
+The integrated dashboard was tested with 5,000 transmitted qubits per scenario and three repeated runs.
 
-## Important scientific limitations
+The following mean Z-basis QBER values were observed:
 
-This is a learning and research-demonstration project, not a production QKD implementation. The X-basis-to-Z-key phase-error calculation in the current experiment scripts is an educational proxy and is **not** a rigorous quantum-security proof. The key-budget calculations are illustrative and must not be described as certified secure key lengths. The project does not yet implement a composable finite-key security proof, authenticated classical communication, or a complete production-grade Cascade protocol.
+| Scenario | Mean Z QBER |
+|---|---:|
+| Ideal | 0.00% |
+| Noise only | 1.77% |
+| Eve only | 24.50% |
+| Eve + noise | 26.88% |
 
-The `privacy_amplification.py` SHA-256 demonstration is a pedagogical hash example, not a substitute for a security-proof-driven privacy-amplification procedure. The Toeplitz module is a separate demonstration and is not yet wired into the main simulation pipeline.
+The results demonstrate that the simulated intercept–resend attack produces a substantial increase in QBER compared with the ideal and noise-only cases.
+
+The detailed experimental data and statistical summary are available in the `results/` directory.
+
+## Scientific Limitations
+
+This project is an educational and research-demonstration simulator, not a production-ready quantum key distribution system.
+
+Important limitations:
+
+1. The X-basis-to-Z-key phase-error estimate is an educational statistical proxy, not a rigorous quantum-security bound.
+2. The illustrative key-budget calculations do not establish a certified secure-key length.
+3. A composable finite-key BB84 security proof is not implemented.
+4. Authenticated classical communication is not implemented.
+5. The Cascade-inspired error-correction demonstration is not a complete validated Cascade protocol.
+6. The SHA-256 privacy-amplification example is pedagogical and is not a substitute for a security-proof-driven privacy-amplification procedure.
+7. The Toeplitz hashing demonstration is separate from the main simulation pipeline.
+
+No cryptographically secure final key is certified or generated by the current dashboard.
 
 ## Reproducibility
 
-The current simulator uses cryptographically strong random-bit generation for Alice's bits and sampling, and Python's random module in some standalone experiments. Exact results can therefore vary between runs. Record the settings and run outputs when reporting experiments.
+The main simulation uses cryptographically strong random-bit generation and random sampling. Some supporting experiments use Python's `random` module.
 
-## Suggested next improvements
+Consequently, numerical results may vary between runs. Record the simulation settings and output values when reporting experiments.
 
-1. Add automated unit tests for QBER, sampling, Toeplitz hashing, and validation of parameter ranges.
-2. Separate simulation logic from printing and UI code.
-3. Add seeded, reproducible experiment mode alongside secure random mode.
-4. Validate the channel model and circuit behavior against independently calculated expectations.
-5. Replace educational phase-error estimates with a properly sourced and implemented finite-key security analysis before making security claims.
+## Future Improvements
+
+- Add automated unit and integration tests.
+- Separate simulation logic from dashboard presentation.
+- Add reproducible seeded experiment mode.
+- Validate circuit and noise behaviour against independent analytical expectations.
+- Implement a properly sourced and validated finite-key security analysis.
+- Extend the dashboard with experiment history and downloadable reports.
+
+## Author
+
+**Project:** BB84 Quantum Key Distribution Simulator  
+**Repository:** https://github.com/perciyaldhayalan/quantum-safe-qkd-simulator
