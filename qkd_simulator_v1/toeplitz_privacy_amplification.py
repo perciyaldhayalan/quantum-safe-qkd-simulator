@@ -1,5 +1,6 @@
 
 import secrets
+import random
 
 
 # ==========================================
@@ -9,6 +10,18 @@ import secrets
 def toeplitz_hash(input_key, seed, output_length):
 
     input_length = len(input_key)
+
+    if input_length < 1:
+        raise ValueError("Input key cannot be empty.")
+
+    if any(bit not in (0, 1) for bit in input_key):
+        raise ValueError("Input key must contain only binary bits.")
+
+    if any(bit not in (0, 1) for bit in seed):
+        raise ValueError("Toeplitz seed must contain only binary bits.")
+
+    if type(output_length) is not int:
+        raise ValueError("Output length must be an integer.")
 
     if len(seed) != input_length + output_length - 1:
         raise ValueError("Invalid Toeplitz seed length.")
@@ -37,13 +50,16 @@ def toeplitz_hash(input_key, seed, output_length):
 # STEP 2: PRIVACY AMPLIFICATION
 # ==========================================
 
-def privacy_amplify(alice_key, bob_key, output_length):
+def privacy_amplify(alice_key, bob_key, output_length, seed=None):
 
     if alice_key != bob_key:
         raise ValueError("Alice and Bob keys do not match.")
 
     if not alice_key:
         raise ValueError("Input key cannot be empty.")
+
+    if type(output_length) is not int:
+        raise ValueError("Output length must be an integer.")
 
     if any(bit not in (0, 1) for bit in alice_key):
         raise ValueError("Keys must contain only binary bits.")
@@ -56,26 +72,27 @@ def privacy_amplify(alice_key, bob_key, output_length):
     # Generate public random Toeplitz seed.
     seed_length = input_length + output_length - 1
 
-    seed = [
-        secrets.randbits(1)
+    rng = random.Random(seed) if seed is not None else None
+    toeplitz_seed = [
+        rng.getrandbits(1) if rng is not None else secrets.randbits(1)
         for _ in range(seed_length)
     ]
 
     # Alice applies Toeplitz hashing.
     alice_final_key = toeplitz_hash(
         alice_key,
-        seed,
+        toeplitz_seed,
         output_length
     )
 
     # Bob uses the SAME public seed.
     bob_final_key = toeplitz_hash(
         bob_key,
-        seed,
+        toeplitz_seed,
         output_length
     )
 
-    return alice_final_key, bob_final_key, seed
+    return alice_final_key, bob_final_key, toeplitz_seed
 
 
 # ==========================================
