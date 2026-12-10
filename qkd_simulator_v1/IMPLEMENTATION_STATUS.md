@@ -17,6 +17,6 @@ Baseline statuses are retained conceptually below with the completion state afte
 | Toeplitz hashing | COMPLETE as educational demonstration | Dimension/input validation and tests; output size not entropy-derived |
 | Dashboard | COMPLETE for educational pipeline | AppTest startup, Ideal scenario, table and CSV/JSON download controls pass |
 | Experiments/results | PARTIALLY COMPLETE | Seeded runner writes raw CSV/config JSON; old screenshot-transcribed values retained as historical |
-| Automated tests | COMPLETE for current educational scope | 27 pytest checks pass |
+| Automated tests | COMPLETE for current educational scope | 28 pytest checks pass |
 | Reproducible seed/config flow | COMPLETE for seeded educational runs | Aer, bit/basis selection, Z sample, Cascade, and Toeplitz demo seeded; repeated CSV byte-identical |
 | Research-grade composable security | MISSING | No authenticated channel, proof-backed phase bound, composable parameters, or certified key output |

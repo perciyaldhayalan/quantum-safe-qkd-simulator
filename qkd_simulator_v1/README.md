@@ -57,7 +57,7 @@ The configured depolarizing and bit-flip probabilities describe **one end-to-end
 
 The simulator locally compares Alice and Bob’s keys to validate the demonstration. A real protocol cannot reveal the whole key for this check; it needs an authenticated correctness-verification method and must account for its leakage. The parity-query count shown by the Cascade-inspired example is a transcript counter, not a proven leakage bound.
 
-The Toeplitz output length is user-selected. Its output is a hash demonstration, **not** a proven number of secret bits. The seeded mode exists for reproducible experiments and is not suitable as cryptographic randomness.
+The Toeplitz output length is user-selected and capped at the reconciled input-key length because the hash implementation requires output length m <= n. The dashboard and exports report both the requested length and the actual length used (for example, request 128 with 90 input bits yields 90 output bits). Its output is a hash demonstration, **not** a proven number of secret bits. The seeded mode exists for reproducible experiments and is not suitable as cryptographic randomness.
 
 ## Statistical and finite-key models
 
@@ -85,7 +85,7 @@ python -m pip install -r requirements-dev.txt
 streamlit run app.py
 ```
 
-Select one or more scenarios, qubit count, sample fraction, noise parameters, seed, abort threshold, and whether to run the Toeplitz demonstration. Results show counts, QBER, educational bounds/budget, reconciliation status, and hash-demo agreement. Download the result table as CSV and the run configuration as JSON.
+Select one or more scenarios, qubit count, sample fraction, noise parameters, seed, abort threshold, and whether to run the Toeplitz demonstration. Results show counts, QBER, educational bounds/budget, reconciliation status, hash-demo agreement, and requested versus actual Toeplitz output lengths. Download the result table as CSV and detailed results/configuration as JSON.
 
 The default dashboard selection runs all four scenarios. For a quick check, select **Ideal** only and use the minimum qubit count.
 

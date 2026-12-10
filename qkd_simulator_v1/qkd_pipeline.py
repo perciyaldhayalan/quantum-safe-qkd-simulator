@@ -198,12 +198,17 @@ def run_pipeline(config: PipelineConfig) -> dict:
         return result
 
     if config.pa_output_length is not None:
+        # A Toeplitz map from n input bits to m output bits requires m <= n.
+        # Keep the user's request in the report while capping the valid matrix size.
         output_length = min(config.pa_output_length, len(remaining_alice))
         final_a, final_b, public_seed = privacy_amplify(
             remaining_alice, corrected_bob, output_length,
             seed=None if seed is None else seed + 8,
         )
         result["privacy_amplification_demo"] = {
+            "requested_output_length": config.pa_output_length,
+            "actual_output_length": output_length,
+            # Backward-compatible name retained for existing consumers.
             "output_length": output_length,
             "alice_bob_match": final_a == final_b,
             "public_seed_length": len(public_seed),

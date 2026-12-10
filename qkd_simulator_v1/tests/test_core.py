@@ -5,6 +5,7 @@ from cascade_error_correction_v2 import reconcile
 from finite_key_parameter_estimation import serfling_remaining_error_bound
 from finite_key_secret_key import binary_entropy, calculate_educational_key_budget
 from qkd_pipeline import PipelineConfig, run_pipeline
+from result_exports import build_export_records, build_result_row
 from toeplitz_privacy_amplification import privacy_amplify, toeplitz_hash
 
 
@@ -182,6 +183,37 @@ def test_pipeline_moves_actual_sifted_data_through_ec_and_pa(monkeypatch):
     assert result["error_correction"]["keys_match"] is True
     assert result["privacy_amplification_demo"]["alice_bob_match"] is True
     assert "not entropy- or proof-derived" in result["privacy_amplification_demo"]["security_claim"]
+
+
+def test_pipeline_reports_requested_128_and_actual_90_toeplitz_bits(monkeypatch):
+    fixed_values = iter([
+        [0] * 240,
+        [0] * 120 + [1] * 120,
+        [0] * 120 + [1] * 120,
+        [0] * 240,
+    ])
+    monkeypatch.setattr(main_qkd, "generate_random_bits", lambda n, seed=None: next(fixed_values))
+    monkeypatch.setattr(main_qkd, "create_alice_circuits", lambda *args: object())
+    monkeypatch.setattr(main_qkd, "run_circuits", lambda *args, **kwargs: [0] * 240)
+
+    result = run_pipeline(PipelineConfig(
+        n_qubits=240, sample_fraction=0.25, seed=4,
+        qber_abort_threshold_percent=11, pa_output_length=128,
+    ))
+    pa = result["privacy_amplification_demo"]
+    assert result["counts"]["sifted_z"] == 120
+    assert result["parameter_estimation"]["z_remaining_bits"] == 90
+    assert pa["requested_output_length"] == 128
+    assert pa["actual_output_length"] == 90
+    assert pa["output_length"] == 90
+
+    result["scenario"] = "Ideal"
+    row = build_result_row(result)
+    exported = build_export_records([result])[0]
+    assert row["PA requested bits"] == 128
+    assert row["PA actual bits"] == 90
+    assert exported["requested_pa_output_length"] == 128
+    assert exported["actual_pa_output_length"] == 90
 
 
 def test_pipeline_aborts_before_ec_when_x_qber_exceeds_threshold(monkeypatch):

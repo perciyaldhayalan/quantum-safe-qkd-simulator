@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from qkd_pipeline import PipelineConfig, run_pipeline
+from result_exports import build_export_records, build_result_row
 
 
 st.set_page_config(page_title="BB84 QKD Simulator", page_icon="🔐", layout="wide")
@@ -43,6 +44,11 @@ st.markdown(
     "The simulator stops post-processing when the observed Z sample or X "
     "error rate exceeds the configured educational threshold. The X value "
     "and key budget are not a quantum-security proof."
+)
+st.caption(
+    "Toeplitz output is capped at the number of reconciled input bits because "
+    "the output length cannot exceed the input length. Results show both the "
+    "requested and actual demonstration lengths."
 )
 
 scenario_settings = {
@@ -88,29 +94,7 @@ if run_button:
 
 if "pipeline_results" in st.session_state:
     results = st.session_state["pipeline_results"]
-    rows = []
-    for result in results:
-        pe = result["parameter_estimation"] or {}
-        ec = result["error_correction"] or {}
-        pa = result["privacy_amplification_demo"] or {}
-        rows.append({
-            "Scenario": result["scenario"],
-            "Status": result["status"],
-            "Transmitted": result["counts"]["transmitted"],
-            "Sifted Z": result["counts"]["sifted_z"],
-            "Sifted X": result["counts"]["sifted_x"],
-            "Z sample QBER (%)": pe.get("z_sample_qber_percent"),
-            "X QBER (%)": result["qber"]["x_percent"],
-            "Z error upper (%)": pe.get("z_error_upper_percent"),
-            "Phase proxy upper (%)": pe.get("phase_error_proxy_upper_percent"),
-            "Educational budget (bits)": (result["educational_key_budget"] or {}).get("estimated_budget_bits"),
-            "EC keys match": ec.get("keys_match"),
-            "Parity queries": ec.get("parity_queries"),
-            "PA demo bits": pa.get("output_length"),
-            "Final keys match": pa.get("alice_bob_match"),
-        })
-
-    frame = pd.DataFrame(rows)
+    frame = pd.DataFrame([build_result_row(result) for result in results])
     st.subheader("Scenario results")
     st.dataframe(frame, width="stretch", hide_index=True)
     chart_columns = [c for c in ("Z sample QBER (%)", "X QBER (%)") if c in frame and frame[c].notna().any()]
@@ -131,9 +115,14 @@ if "pipeline_results" in st.session_state:
             })
 
     csv = frame.to_csv(index=False).encode("utf-8")
-    config_json = json.dumps([r["config"] for r in results], indent=2).encode("utf-8")
+    config_json = json.dumps(build_export_records(results), indent=2).encode("utf-8")
     st.download_button("Download results CSV", csv, "bb84_pipeline_results.csv", "text/csv")
-    st.download_button("Download run configuration JSON", config_json, "bb84_run_config.json", "application/json")
+    st.download_button(
+        "Download results and configuration JSON",
+        config_json,
+        "bb84_run_results.json",
+        "application/json",
+    )
 else:
     st.info("Choose settings and run one or more scenarios to see the connected pipeline results.")
 
