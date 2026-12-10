@@ -81,7 +81,7 @@ def simulate_condition(
             alice_bits, alice_bases, eve_bases
         )
         eve_bits = main_qkd.run_circuits(
-            eve_circuits, depol_prob, flip_prob
+            eve_circuits, 0.0, 0.0
         )
         bob_circuits = main_qkd.create_resend_circuits(
             eve_bits, eve_bases, bob_bases

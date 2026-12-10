@@ -81,7 +81,8 @@ def simulate_condition(
             alice_bits, alice_bases, eve_bases
         )
         eve_bits = main_qkd.run_circuits(
-            eve_circuits, depol_prob, flip_prob
+            eve_circuits, 0.0, 0.0,
+            seed_simulator=run_seed + 1,
         )
         bob_circuits = main_qkd.create_resend_circuits(
             eve_bits, eve_bases, bob_bases
@@ -92,7 +93,8 @@ def simulate_condition(
         )
 
     bob_results = main_qkd.run_circuits(
-        bob_circuits, depol_prob, flip_prob
+        bob_circuits, depol_prob, flip_prob,
+        seed_simulator=run_seed + 2,
     )
 
     z_alice, z_bob, x_alice, x_bob = main_qkd.separate_bases(
@@ -187,10 +189,10 @@ def main():
         random.seed(run_seed)
 
         # Shared preparation choices within this run.
-        alice_bits = main_qkd.generate_random_bits(TRANSMISSION_SIZE)
-        alice_bases = main_qkd.generate_random_bits(TRANSMISSION_SIZE)
-        bob_bases = main_qkd.generate_random_bits(TRANSMISSION_SIZE)
-        eve_bases = main_qkd.generate_random_bits(TRANSMISSION_SIZE)
+        alice_bits = main_qkd.generate_random_bits(TRANSMISSION_SIZE, run_seed)
+        alice_bases = main_qkd.generate_random_bits(TRANSMISSION_SIZE, run_seed + 1)
+        bob_bases = main_qkd.generate_random_bits(TRANSMISSION_SIZE, run_seed + 2)
+        eve_bases = main_qkd.generate_random_bits(TRANSMISSION_SIZE, run_seed + 3)
 
         print(f"\nRun {run_number}/{NUMBER_OF_RUNS}")
 

@@ -378,8 +378,8 @@ def run_experiment(
 
         eve_bits = run_circuits(
             eve_circuits,
-            depol_prob,
-            flip_prob
+            0.0,
+            0.0
         )
 
         bob_circuits = create_resend_circuits(

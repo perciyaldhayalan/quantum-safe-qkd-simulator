@@ -28,7 +28,15 @@ Z_SAMPLE_FRACTION = 0.20
 # STEP 1: RANDOM BIT GENERATION
 # ==========================================
 
-def generate_random_bits(n):
+def generate_random_bits(n, seed=None):
+    """Generate bits; an explicit seed selects reproducible simulation mode."""
+    if type(n) is not int or n < 0:
+        raise ValueError("Bit count must be a non-negative integer.")
+    if seed is not None:
+        if type(seed) is not int:
+            raise ValueError("Seed must be an integer or None.")
+        rng = random.Random(seed)
+        return [rng.getrandbits(1) for _ in range(n)]
     return [secrets.randbits(1) for _ in range(n)]
 
 
@@ -37,6 +45,12 @@ def generate_random_bits(n):
 # ==========================================
 
 def create_noise_model(depol_prob, flip_prob):
+
+    if (not isinstance(depol_prob, (int, float))
+            or not isinstance(flip_prob, (int, float))
+            or not math.isfinite(depol_prob) or not math.isfinite(flip_prob)
+            or not 0 <= depol_prob <= 1 or not 0 <= flip_prob <= 1):
+        raise ValueError("Noise probabilities must be between 0 and 1.")
 
     noise_model = NoiseModel()
 
@@ -68,6 +82,11 @@ def create_alice_circuits(
     alice_bases,
     measurement_bases
 ):
+
+    if not (len(alice_bits) == len(alice_bases) == len(measurement_bases)):
+        raise ValueError("Bits and basis arrays must have equal lengths.")
+    if any(bit not in (0, 1) for bit in alice_bits + alice_bases + measurement_bases):
+        raise ValueError("Bits and bases must contain only binary values.")
 
     circuits = []
 
@@ -107,6 +126,11 @@ def create_resend_circuits(
     bob_bases
 ):
 
+    if not (len(eve_bits) == len(eve_bases) == len(bob_bases)):
+        raise ValueError("Eve bits and bases must have equal lengths.")
+    if any(bit not in (0, 1) for bit in eve_bits + eve_bases + bob_bases):
+        raise ValueError("Bits and bases must contain only binary values.")
+
     circuits = []
 
     for i in range(len(eve_bits)):
@@ -136,7 +160,7 @@ def create_resend_circuits(
 # STEP 5: RUN QUANTUM CIRCUITS
 # ==========================================
 
-def run_circuits(circuits, depol_prob, flip_prob):
+def run_circuits(circuits, depol_prob, flip_prob, seed_simulator=None):
 
     noise_model = create_noise_model(
         depol_prob,
@@ -157,7 +181,8 @@ def run_circuits(circuits, depol_prob, flip_prob):
     result = simulator.run(
         compiled,
         shots=1,
-        memory=True
+        memory=True,
+        seed_simulator=seed_simulator
     ).result()
 
     measurements = []
@@ -183,6 +208,9 @@ def separate_bases(
     bob_bases,
     bob_results
 ):
+
+    if not (len(alice_bits) == len(alice_bases) == len(bob_bases) == len(bob_results)):
+        raise ValueError("Bits, bases, and measurements must have equal lengths.")
 
     z_alice = []
     z_bob = []
@@ -216,6 +244,9 @@ def separate_bases(
 # ==========================================
 
 def calculate_qber(alice, bob):
+
+    if len(alice) != len(bob):
+        raise ValueError("Alice and Bob strings must have equal lengths.")
 
     if len(alice) == 0:
         return None
@@ -288,10 +319,12 @@ def estimate_phase_error(x_alice, x_bob, z_key_length, epsilon=1e-6):
 # STEP 8: RANDOM Z-BASIS TEST SAMPLE
 # ==========================================
 
-def sample_z_key(alice_z, bob_z, sample_fraction=0.20):
+def sample_z_key(alice_z, bob_z, sample_fraction=0.20, seed=None):
 
     if len(alice_z) != len(bob_z):
         raise ValueError("Z-basis key lengths do not match.")
+    if any(bit not in (0, 1) for bit in alice_z + bob_z):
+        raise ValueError("Keys must contain only binary bits.")
 
     if len(alice_z) < 2:
         raise ValueError("Insufficient Z-basis bits.")
@@ -309,12 +342,8 @@ def sample_z_key(alice_z, bob_z, sample_fraction=0.20):
     )
 
     # Random sample without replacement
-    sample_positions = set(
-        secrets.SystemRandom().sample(
-            range(total),
-            sample_size
-        )
-    )
+    sampler = random.Random(seed) if seed is not None else secrets.SystemRandom()
+    sample_positions = set(sampler.sample(range(total), sample_size))
 
     alice_sample = []
     bob_sample = []
@@ -362,7 +391,9 @@ def run_experiment(
     alice_bits,
     alice_bases,
     bob_bases,
-    eve_bases
+    eve_bases,
+    sample_fraction=None,
+    seed=None
 ):
 
     print("\nRunning:", experiment_name)
@@ -378,8 +409,9 @@ def run_experiment(
 
         eve_bits = run_circuits(
             eve_circuits,
-            depol_prob,
-            flip_prob
+            0.0,
+            0.0,
+            seed_simulator=None if seed is None else seed + 1
         )
 
         bob_circuits = create_resend_circuits(
@@ -399,7 +431,8 @@ def run_experiment(
     bob_results = run_circuits(
         bob_circuits,
         depol_prob,
-        flip_prob
+        flip_prob,
+        seed_simulator=None if seed is None else seed + 2
     )
 
     # Separate matching Z and X bases.
@@ -420,7 +453,8 @@ def run_experiment(
         z_sample = sample_z_key(
             z_alice,
             z_bob,
-            Z_SAMPLE_FRACTION
+            Z_SAMPLE_FRACTION if sample_fraction is None else sample_fraction,
+            seed=None if seed is None else seed + 3
         )
 
     else:
