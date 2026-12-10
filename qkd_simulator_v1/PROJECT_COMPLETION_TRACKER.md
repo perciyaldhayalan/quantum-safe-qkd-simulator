@@ -9,6 +9,6 @@
 | P1-2 | Reproducible seed/config flow | Not started | Verified for seeded mode | Main, pipeline, Toeplitz, experiment runner | Seeded tests and byte-identical CSV rerun | Seeded mode is not secure randomness |
 | P2-1 | Automated tests | Not started | Verified | `tests/`, `pytest.ini`, `requirements-dev.txt` | 27 passed | Broader long-run statistics optional |
 | P2-2 | Reproducible experiment artifacts | Not started | Verified | Runner and `results/generated/` | 2-run, 128-qubit four-scenario CSV/JSON; exact CSV rerun | Increase repeats before inferential claims |
-| P3-1 | Dashboard completion | Not started | Verified via AppTest | `app.py` | Startup, Ideal scenario, dataframe, CSV/JSON downloads; no app exceptions | Manual browser interaction not tested |
+| P3-1 | Dashboard completion | Not started | Verified | `app.py` | AppTest scenario, dataframe, downloads; headless server health endpoint returned `ok` | Manual browser interaction not tested |
 | P3-2 | Documentation and diagrams | Not started | Verified | README, docs, science/limitations reports | Cross-checked with implementation | None for educational scope |
-| P3-3 | Final reports and diff review | In progress | Verified | Tracker, roadmap, test/science reports, changelog | 27 pytest passed; 49 Python files compiled in memory; `pip check`; `git diff --check` | None for this release scope |
+| P3-3 | Final reports and diff review | In progress | Verified | Tracker, roadmap, test/science reports, changelog | 27 pytest passed; 49 Python files compiled in memory; `pip check`; Streamlit health check; `git diff --check` | None for this release scope |
