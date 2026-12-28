@@ -145,3 +145,25 @@ Files are written under `results/generated/` with UTC timestamped names. CSV row
 - [Scientific validation](SCIENTIFIC_VALIDATION.md)
 - [Test report](TEST_REPORT.md)
 - [Known limitations](KNOWN_LIMITATIONS.md)
+
+## Statistical Validation
+
+BB84 was evaluated across 10 independent runs using 10,000
+transmitted qubits per scenario per run under four channel conditions.
+
+The Eve-only mean QBER was 24.96% in the Z basis and 24.82%
+in the X basis, close to the idealised theoretical expectation of 25%.
+
+![Statistical Validation](results/qber_statistical_validation.png)
+
+### Experimental Evidence
+
+- [Statistical Validation Report](results/validation_2026-12-28.md)
+- [Experimental Data](results/qber_10_runs.csv)
+- [Statistical Summary](results/qber_statistics.csv)
+
+### Automated Testing
+
+28 automated tests passed successfully using pytest.
+
+This is an educational simulator, not a certified cryptographic implementation.

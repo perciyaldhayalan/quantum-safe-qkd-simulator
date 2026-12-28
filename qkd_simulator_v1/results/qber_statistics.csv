@@ -1,0 +1,5 @@
+Condition,Z_Mean,Z_Population_SD,X_Mean,X_Population_SD
+Ideal,0.0,0.0,0.0,0.0
+Noise Only,2.107,0.1663,1.013,0.2043
+Eve Only,24.958,0.8529,24.823,0.9105
+Eve + Noise,25.596,0.8402,25.66,0.7996
