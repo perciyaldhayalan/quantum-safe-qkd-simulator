@@ -64,7 +64,8 @@ def simulate_channel_once(name, eve_enabled, depol_prob, flip_prob,
         eve_circuits = main_qkd.create_alice_circuits(
             alice_bits, alice_bases, eve_bases
         )
-        eve_bits = main_qkd.run_circuits(eve_circuits, depol_prob, flip_prob)
+        # Apply the configured end-to-end noise once, after Eve resends.
+        eve_bits = main_qkd.run_circuits(eve_circuits, 0.0, 0.0)
         bob_circuits = main_qkd.create_resend_circuits(
             eve_bits, eve_bases, bob_bases
         )

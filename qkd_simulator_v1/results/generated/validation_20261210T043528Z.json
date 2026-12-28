@@ -1,0 +1,374 @@
+{
+  "created_utc": "20261210T043528Z",
+  "base_seed": 20261210,
+  "noise_convention": "one configured end-to-end channel after Eve resend or direct transmission",
+  "scientific_scope": "educational simulation; phase-error proxy and no certified key",
+  "records": [
+    {
+      "row": {
+        "run": 1,
+        "scenario": "ideal",
+        "seed": 20261210,
+        "n_qubits": 128,
+        "depol_prob": 0.0,
+        "flip_prob": 0.0,
+        "eve_enabled": false,
+        "status": "completed_educational_pipeline",
+        "sifted_z": 31,
+        "sifted_x": 25,
+        "z_qber_full_diagnostic_percent": 0.0,
+        "z_sample_qber_percent": 0.0,
+        "x_qber_percent": 0.0,
+        "z_error_upper_percent": 100.0,
+        "phase_error_proxy_upper_percent": 80.0,
+        "ec_keys_match": true,
+        "ec_parity_queries": 10,
+        "abort_reason": null
+      },
+      "config": {
+        "n_qubits": 128,
+        "depol_prob": 0.0,
+        "flip_prob": 0.0,
+        "eve_enabled": false,
+        "sample_fraction": 0.2,
+        "seed": 20261210,
+        "qber_abort_threshold_percent": 11.0,
+        "epsilon_total": 1e-06,
+        "cascade_block_size": 8,
+        "cascade_passes": 6,
+        "pa_output_length": null
+      }
+    },
+    {
+      "row": {
+        "run": 1,
+        "scenario": "noise_only",
+        "seed": 20261211,
+        "n_qubits": 128,
+        "depol_prob": 0.02,
+        "flip_prob": 0.01,
+        "eve_enabled": false,
+        "status": "completed_educational_pipeline",
+        "sifted_z": 28,
+        "sifted_x": 31,
+        "z_qber_full_diagnostic_percent": 0.0,
+        "z_sample_qber_percent": 0.0,
+        "x_qber_percent": 6.451612903225806,
+        "z_error_upper_percent": 100.0,
+        "phase_error_proxy_upper_percent": 82.6086956521739,
+        "ec_keys_match": true,
+        "ec_parity_queries": 9,
+        "abort_reason": null
+      },
+      "config": {
+        "n_qubits": 128,
+        "depol_prob": 0.02,
+        "flip_prob": 0.01,
+        "eve_enabled": false,
+        "sample_fraction": 0.2,
+        "seed": 20261211,
+        "qber_abort_threshold_percent": 11.0,
+        "epsilon_total": 1e-06,
+        "cascade_block_size": 8,
+        "cascade_passes": 6,
+        "pa_output_length": null
+      }
+    },
+    {
+      "row": {
+        "run": 1,
+        "scenario": "eve_only",
+        "seed": 20261212,
+        "n_qubits": 128,
+        "depol_prob": 0.0,
+        "flip_prob": 0.0,
+        "eve_enabled": true,
+        "status": "aborted",
+        "sifted_z": 31,
+        "sifted_x": 37,
+        "z_qber_full_diagnostic_percent": 19.35483870967742,
+        "z_sample_qber_percent": 16.666666666666664,
+        "x_qber_percent": 21.62162162162162,
+        "z_error_upper_percent": 100.0,
+        "phase_error_proxy_upper_percent": 96.0,
+        "ec_keys_match": null,
+        "ec_parity_queries": null,
+        "abort_reason": "Observed sample QBER exceeded the configured educational abort threshold. Error correction and hashing were skipped."
+      },
+      "config": {
+        "n_qubits": 128,
+        "depol_prob": 0.0,
+        "flip_prob": 0.0,
+        "eve_enabled": true,
+        "sample_fraction": 0.2,
+        "seed": 20261212,
+        "qber_abort_threshold_percent": 11.0,
+        "epsilon_total": 1e-06,
+        "cascade_block_size": 8,
+        "cascade_passes": 6,
+        "pa_output_length": null
+      }
+    },
+    {
+      "row": {
+        "run": 1,
+        "scenario": "eve_plus_noise",
+        "seed": 20261213,
+        "n_qubits": 128,
+        "depol_prob": 0.02,
+        "flip_prob": 0.01,
+        "eve_enabled": true,
+        "status": "aborted",
+        "sifted_z": 36,
+        "sifted_x": 36,
+        "z_qber_full_diagnostic_percent": 16.666666666666664,
+        "z_sample_qber_percent": 0.0,
+        "x_qber_percent": 33.33333333333333,
+        "z_error_upper_percent": 100.0,
+        "phase_error_proxy_upper_percent": 100.0,
+        "ec_keys_match": null,
+        "ec_parity_queries": null,
+        "abort_reason": "Observed sample QBER exceeded the configured educational abort threshold. Error correction and hashing were skipped."
+      },
+      "config": {
+        "n_qubits": 128,
+        "depol_prob": 0.02,
+        "flip_prob": 0.01,
+        "eve_enabled": true,
+        "sample_fraction": 0.2,
+        "seed": 20261213,
+        "qber_abort_threshold_percent": 11.0,
+        "epsilon_total": 1e-06,
+        "cascade_block_size": 8,
+        "cascade_passes": 6,
+        "pa_output_length": null
+      }
+    },
+    {
+      "row": {
+        "run": 2,
+        "scenario": "ideal",
+        "seed": 20261214,
+        "n_qubits": 128,
+        "depol_prob": 0.0,
+        "flip_prob": 0.0,
+        "eve_enabled": false,
+        "status": "completed_educational_pipeline",
+        "sifted_z": 35,
+        "sifted_x": 30,
+        "z_qber_full_diagnostic_percent": 0.0,
+        "z_sample_qber_percent": 0.0,
+        "x_qber_percent": 0.0,
+        "z_error_upper_percent": 100.0,
+        "phase_error_proxy_upper_percent": 75.0,
+        "ec_keys_match": true,
+        "ec_parity_queries": 10,
+        "abort_reason": null
+      },
+      "config": {
+        "n_qubits": 128,
+        "depol_prob": 0.0,
+        "flip_prob": 0.0,
+        "eve_enabled": false,
+        "sample_fraction": 0.2,
+        "seed": 20261214,
+        "qber_abort_threshold_percent": 11.0,
+        "epsilon_total": 1e-06,
+        "cascade_block_size": 8,
+        "cascade_passes": 6,
+        "pa_output_length": null
+      }
+    },
+    {
+      "row": {
+        "run": 2,
+        "scenario": "noise_only",
+        "seed": 20261215,
+        "n_qubits": 128,
+        "depol_prob": 0.02,
+        "flip_prob": 0.01,
+        "eve_enabled": false,
+        "status": "completed_educational_pipeline",
+        "sifted_z": 33,
+        "sifted_x": 34,
+        "z_qber_full_diagnostic_percent": 0.0,
+        "z_sample_qber_percent": 0.0,
+        "x_qber_percent": 0.0,
+        "z_error_upper_percent": 100.0,
+        "phase_error_proxy_upper_percent": 74.07407407407408,
+        "ec_keys_match": true,
+        "ec_parity_queries": 10,
+        "abort_reason": null
+      },
+      "config": {
+        "n_qubits": 128,
+        "depol_prob": 0.02,
+        "flip_prob": 0.01,
+        "eve_enabled": false,
+        "sample_fraction": 0.2,
+        "seed": 20261215,
+        "qber_abort_threshold_percent": 11.0,
+        "epsilon_total": 1e-06,
+        "cascade_block_size": 8,
+        "cascade_passes": 6,
+        "pa_output_length": null
+      }
+    },
+    {
+      "row": {
+        "run": 2,
+        "scenario": "eve_only",
+        "seed": 20261216,
+        "n_qubits": 128,
+        "depol_prob": 0.0,
+        "flip_prob": 0.0,
+        "eve_enabled": true,
+        "status": "aborted",
+        "sifted_z": 29,
+        "sifted_x": 36,
+        "z_qber_full_diagnostic_percent": 37.93103448275862,
+        "z_sample_qber_percent": 60.0,
+        "x_qber_percent": 33.33333333333333,
+        "z_error_upper_percent": 100.0,
+        "phase_error_proxy_upper_percent": 100.0,
+        "ec_keys_match": null,
+        "ec_parity_queries": null,
+        "abort_reason": "Observed sample QBER exceeded the configured educational abort threshold. Error correction and hashing were skipped."
+      },
+      "config": {
+        "n_qubits": 128,
+        "depol_prob": 0.0,
+        "flip_prob": 0.0,
+        "eve_enabled": true,
+        "sample_fraction": 0.2,
+        "seed": 20261216,
+        "qber_abort_threshold_percent": 11.0,
+        "epsilon_total": 1e-06,
+        "cascade_block_size": 8,
+        "cascade_passes": 6,
+        "pa_output_length": null
+      }
+    },
+    {
+      "row": {
+        "run": 2,
+        "scenario": "eve_plus_noise",
+        "seed": 20261217,
+        "n_qubits": 128,
+        "depol_prob": 0.02,
+        "flip_prob": 0.01,
+        "eve_enabled": true,
+        "status": "aborted",
+        "sifted_z": 28,
+        "sifted_x": 35,
+        "z_qber_full_diagnostic_percent": 21.428571428571427,
+        "z_sample_qber_percent": 80.0,
+        "x_qber_percent": 8.571428571428571,
+        "z_error_upper_percent": 100.0,
+        "phase_error_proxy_upper_percent": 82.6086956521739,
+        "ec_keys_match": null,
+        "ec_parity_queries": null,
+        "abort_reason": "Observed sample QBER exceeded the configured educational abort threshold. Error correction and hashing were skipped."
+      },
+      "config": {
+        "n_qubits": 128,
+        "depol_prob": 0.02,
+        "flip_prob": 0.01,
+        "eve_enabled": true,
+        "sample_fraction": 0.2,
+        "seed": 20261217,
+        "qber_abort_threshold_percent": 11.0,
+        "epsilon_total": 1e-06,
+        "cascade_block_size": 8,
+        "cascade_passes": 6,
+        "pa_output_length": null
+      }
+    }
+  ],
+  "summary": {
+    "ideal": {
+      "runs": 2,
+      "z_qber_full_diagnostic_percent": {
+        "n": 2,
+        "mean": 0.0,
+        "sample_sd": 0.0,
+        "normal_approx_95pct_ci": null
+      },
+      "z_sample_qber_percent": {
+        "n": 2,
+        "mean": 0.0,
+        "sample_sd": 0.0,
+        "normal_approx_95pct_ci": null
+      },
+      "x_qber_percent": {
+        "n": 2,
+        "mean": 0.0,
+        "sample_sd": 0.0,
+        "normal_approx_95pct_ci": null
+      }
+    },
+    "noise_only": {
+      "runs": 2,
+      "z_qber_full_diagnostic_percent": {
+        "n": 2,
+        "mean": 0.0,
+        "sample_sd": 0.0,
+        "normal_approx_95pct_ci": null
+      },
+      "z_sample_qber_percent": {
+        "n": 2,
+        "mean": 0.0,
+        "sample_sd": 0.0,
+        "normal_approx_95pct_ci": null
+      },
+      "x_qber_percent": {
+        "n": 2,
+        "mean": 3.225806451612903,
+        "sample_sd": 4.561979233461597,
+        "normal_approx_95pct_ci": null
+      }
+    },
+    "eve_only": {
+      "runs": 2,
+      "z_qber_full_diagnostic_percent": {
+        "n": 2,
+        "mean": 28.64293659621802,
+        "sample_sd": 13.135353999794596,
+        "normal_approx_95pct_ci": null
+      },
+      "z_sample_qber_percent": {
+        "n": 2,
+        "mean": 38.33333333333333,
+        "sample_sd": 30.64129385141706,
+        "normal_approx_95pct_ci": null
+      },
+      "x_qber_percent": {
+        "n": 2,
+        "mean": 27.477477477477475,
+        "sample_sd": 8.281430770653257,
+        "normal_approx_95pct_ci": null
+      }
+    },
+    "eve_plus_noise": {
+      "runs": 2,
+      "z_qber_full_diagnostic_percent": {
+        "n": 2,
+        "mean": 19.047619047619044,
+        "sample_sd": 3.3671751485073695,
+        "normal_approx_95pct_ci": null
+      },
+      "z_sample_qber_percent": {
+        "n": 2,
+        "mean": 40.0,
+        "sample_sd": 56.568542494923804,
+        "normal_approx_95pct_ci": null
+      },
+      "x_qber_percent": {
+        "n": 2,
+        "mean": 20.95238095238095,
+        "sample_sd": 17.509310772238315,
+        "normal_approx_95pct_ci": null
+      }
+    }
+  }
+}

@@ -1,104 +1,134 @@
-"""Streamlit interface for the educational BB84 QKD simulator."""
+"""Streamlit dashboard for the connected educational BB84 pipeline."""
+
+import json
+
 import pandas as pd
 import streamlit as st
 
-import main_qkd
+from qkd_pipeline import PipelineConfig, run_pipeline
+from result_exports import build_export_records, build_result_row
+
 
 st.set_page_config(page_title="BB84 QKD Simulator", page_icon="🔐", layout="wide")
-st.title("🔐 BB84 Quantum Key Distribution Simulator")
-st.caption("Educational simulation of basis sifting, intercept–resend eavesdropping, and channel noise.")
+st.title("BB84 Quantum Key Distribution Simulator")
+st.caption("Prepare-and-measure BB84 with an educational post-processing pipeline.")
 st.warning(
-    "Research/learning tool only. The phase-error estimate is an educational proxy, "
-    "not a composable BB84 security proof. This application does not certify or generate a secure key."
+    "Educational simulator only. The X-to-Z phase-error value is a proxy, "
+    "the key budget is illustrative, and the displayed Toeplitz output is "
+    "not a certified secure key."
 )
 
 with st.sidebar:
     st.header("Simulation settings")
-    n_qubits = st.slider("Number of transmitted qubits", 200, 5000, 1000, 100)
-    sample_fraction = st.slider("Z-basis test-sample fraction", 0.05, 0.50, 0.20, 0.05)
+    n_qubits = st.slider("Transmitted qubits", 32, 5000, 500, 32)
+    scenarios = st.multiselect(
+        "Scenarios",
+        ["Ideal", "Noise only", "Eve only", "Eve + noise"],
+        default=["Ideal", "Noise only", "Eve only", "Eve + noise"],
+    )
+    sample_fraction = st.slider("Z-basis test fraction", 0.05, 0.50, 0.20, 0.05)
     depol = st.slider("Depolarizing probability", 0.0, 0.10, 0.02, 0.005)
     flip = st.slider("Bit-flip probability", 0.0, 0.10, 0.01, 0.005)
-    run_button = st.button("Run four scenarios", type="primary", use_container_width=True)
+    seed_text = st.text_input("Reproducible simulation seed", "20261210")
+    abort_threshold = st.slider("Educational abort threshold (%)", 0.0, 50.0, 11.0, 0.5)
+    show_pa = st.checkbox("Run Toeplitz hashing demonstration after successful reconciliation", True)
+    pa_length = st.number_input("Demonstration output bits", min_value=1, max_value=1024, value=128)
+    run_button = st.button("Run selected scenarios", type="primary", use_container_width=True)
 
-st.markdown("### Scenarios")
-st.write("The simulator compares an ideal channel, noise only, an intercept–resend Eve, and Eve combined with noise.")
+st.markdown(
+    "**Noise convention:** the configured noise is one end-to-end channel "
+    "application per signal. With Eve enabled, it is applied to Eve’s resend "
+    "before Bob measures. Eve’s measurement itself is noiseless."
+)
+st.markdown(
+    "The simulator stops post-processing when the observed Z sample or X "
+    "error rate exceeds the configured educational threshold. The X value "
+    "and key budget are not a quantum-security proof."
+)
+st.caption(
+    "Toeplitz output is capped at the number of reconciled input bits because "
+    "the output length cannot exceed the input length. Results show both the "
+    "requested and actual demonstration lengths."
+)
+
+scenario_settings = {
+    "Ideal": (False, 0.0, 0.0),
+    "Noise only": (False, depol, flip),
+    "Eve only": (True, 0.0, 0.0),
+    "Eve + noise": (True, depol, flip),
+}
 
 if run_button:
-    main_qkd.Z_SAMPLE_FRACTION = sample_fraction
-    alice_bits = main_qkd.generate_random_bits(n_qubits)
-    alice_bases = main_qkd.generate_random_bits(n_qubits)
-    bob_bases = main_qkd.generate_random_bits(n_qubits)
-    eve_bases = main_qkd.generate_random_bits(n_qubits)
+    if not scenarios:
+        st.error("Select at least one scenario.")
+    else:
+        try:
+            seed = int(seed_text)
+        except ValueError:
+            st.error("The reproducible simulation seed must be an integer.")
+            st.stop()
 
-    scenarios = [
-        ("Ideal", False, 0.0, 0.0),
-        ("Noise only", False, depol, flip),
-        ("Eve only", True, 0.0, 0.0),
-        ("Eve + noise", True, depol, flip),
-    ]
-    results = []
-    progress = st.progress(0, text="Preparing simulation...")
-    try:
-        for i, (name, eve, dprob, fprob) in enumerate(scenarios, start=1):
-            result = main_qkd.run_experiment(
-                name, eve, dprob, fprob,
-                alice_bits, alice_bases, bob_bases, eve_bases
-            )
-            results.append(result)
-            progress.progress(i / len(scenarios), text=f"Completed {name}")
-    except Exception as exc:
-        st.error(f"Simulation failed: {exc}")
-        st.info("Check that the project's requirements are installed in the active virtual environment.")
-        st.stop()
+        results = []
+        progress = st.progress(0, text="Preparing simulations…")
+        try:
+            for index, name in enumerate(scenarios, start=1):
+                eve, dprob, fprob = scenario_settings[name]
+                config = PipelineConfig(
+                    n_qubits=n_qubits,
+                    depol_prob=dprob,
+                    flip_prob=fprob,
+                    eve_enabled=eve,
+                    sample_fraction=sample_fraction,
+                    seed=seed,
+                    qber_abort_threshold_percent=abort_threshold,
+                    pa_output_length=int(pa_length) if show_pa else None,
+                )
+                result = run_pipeline(config)
+                result["scenario"] = name
+                results.append(result)
+                progress.progress(index / len(scenarios), text=f"Finished {name}")
+        except Exception as exc:
+            st.error(f"Simulation failed: {exc}")
+            st.stop()
+        st.session_state["pipeline_results"] = results
 
-    rows = []
-    for r in results:
-        sample = r.get("z_sample") or {}
-        phase = r.get("phase_estimation") or {}
-        rows.append({
-            "Scenario": r["name"],
-            "Z sifted bits": r["z_length"],
-            "X test bits": r["x_length"],
-            "Z QBER (%)": r["z_qber"],
-            "X observed error (%)": r["x_qber"],
-            "Z sample size": sample.get("sample_size"),
-            "Z sample errors": sample.get("sample_errors"),
-            "Z sample QBER (%)": sample.get("sample_qber"),
-            "Remaining Z bits": len(sample.get("alice_remaining", [])),
-            "Phase-error proxy upper (%)": phase.get("phase_error_upper"),
-        })
-    df = pd.DataFrame(rows)
-    st.session_state["qkd_results"] = df
-    st.session_state["qkd_raw_results"] = results
+if "pipeline_results" in st.session_state:
+    results = st.session_state["pipeline_results"]
+    frame = pd.DataFrame([build_result_row(result) for result in results])
+    st.subheader("Scenario results")
+    st.dataframe(frame, width="stretch", hide_index=True)
+    chart_columns = [c for c in ("Z sample QBER (%)", "X QBER (%)") if c in frame and frame[c].notna().any()]
+    if chart_columns:
+        st.bar_chart(frame.set_index("Scenario")[chart_columns])
 
-if "qkd_results" in st.session_state:
-    df = st.session_state["qkd_results"]
-    st.subheader("Scenario comparison")
-    st.dataframe(df, use_container_width=True, hide_index=True)
-    chart_df = df.set_index("Scenario")[["Z QBER (%)", "X observed error (%)"]]
-    st.bar_chart(chart_df)
-    c1, c2 = st.columns(2)
-    c1.metric("Qubits per scenario", n_qubits if run_button else "See run settings")
-    eve_row = df[df["Scenario"] == "Eve only"]
-    if not eve_row.empty and pd.notna(eve_row.iloc[0]["Z QBER (%)"]):
-        c2.metric("Eve-only Z QBER", f"{eve_row.iloc[0]['Z QBER (%)']:.2f}%")
+    for result in results:
+        with st.expander(f"{result['scenario']} details — {result['status']}"):
+            st.json({
+                "configuration": result["config"],
+                "counts": result["counts"],
+                "qber": result["qber"],
+                "parameter_estimation": result["parameter_estimation"],
+                "educational_key_budget": result["educational_key_budget"],
+                "error_correction": result["error_correction"],
+                "privacy_amplification_demo": result["privacy_amplification_demo"],
+                "abort_reason": result["abort_reason"],
+            })
+
+    csv = frame.to_csv(index=False).encode("utf-8")
+    config_json = json.dumps(build_export_records(results), indent=2).encode("utf-8")
+    st.download_button("Download results CSV", csv, "bb84_pipeline_results.csv", "text/csv")
     st.download_button(
-        "Download results as CSV",
-        data=df.to_csv(index=False).encode("utf-8"),
-        file_name="bb84_qkd_results.csv",
-        mime="text/csv",
-    )
-    st.subheader("Interpretation")
-    st.markdown(
-        "- **Ideal:** should produce approximately zero QBER in the absence of channel noise.\n"
-        "- **Noise only:** shows errors introduced by the configured channel model.\n"
-        "- **Eve only:** intercept–resend generally introduces errors because Eve may measure in the wrong basis.\n"
-        "- **Eve + noise:** combines both effects.\n\n"
-        "The X-basis value labelled *phase-error proxy* is for educational comparison only. "
-        "It must not be interpreted as a proven security bound or used to claim a secure final key."
+        "Download results and configuration JSON",
+        config_json,
+        "bb84_run_results.json",
+        "application/json",
     )
 else:
-    st.info("Choose settings in the sidebar and click **Run four scenarios** to begin.")
+    st.info("Choose settings and run one or more scenarios to see the connected pipeline results.")
 
 st.divider()
-st.caption("Model scope: BB84-style prepare-and-measure simulation using Qiskit Aer. No authenticated classical channel, composable security proof, or certified key generation is implemented.")
+st.caption(
+    "Model scope: Qiskit Aer educational BB84. Parity-query counts are not a "
+    "proven leakage bound. No authenticated classical channel, composable "
+    "security proof, or certified secure-key generation is implemented."
+)

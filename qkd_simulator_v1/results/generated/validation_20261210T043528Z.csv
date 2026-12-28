@@ -1,0 +1,9 @@
+run,scenario,seed,n_qubits,depol_prob,flip_prob,eve_enabled,status,sifted_z,sifted_x,z_qber_full_diagnostic_percent,z_sample_qber_percent,x_qber_percent,z_error_upper_percent,phase_error_proxy_upper_percent,ec_keys_match,ec_parity_queries,abort_reason
+1,ideal,20261210,128,0.0,0.0,False,completed_educational_pipeline,31,25,0.0,0.0,0.0,100.0,80.0,True,10,
+1,noise_only,20261211,128,0.02,0.01,False,completed_educational_pipeline,28,31,0.0,0.0,6.451612903225806,100.0,82.6086956521739,True,9,
+1,eve_only,20261212,128,0.0,0.0,True,aborted,31,37,19.35483870967742,16.666666666666664,21.62162162162162,100.0,96.0,,,Observed sample QBER exceeded the configured educational abort threshold. Error correction and hashing were skipped.
+1,eve_plus_noise,20261213,128,0.02,0.01,True,aborted,36,36,16.666666666666664,0.0,33.33333333333333,100.0,100.0,,,Observed sample QBER exceeded the configured educational abort threshold. Error correction and hashing were skipped.
+2,ideal,20261214,128,0.0,0.0,False,completed_educational_pipeline,35,30,0.0,0.0,0.0,100.0,75.0,True,10,
+2,noise_only,20261215,128,0.02,0.01,False,completed_educational_pipeline,33,34,0.0,0.0,0.0,100.0,74.07407407407408,True,10,
+2,eve_only,20261216,128,0.0,0.0,True,aborted,29,36,37.93103448275862,60.0,33.33333333333333,100.0,100.0,,,Observed sample QBER exceeded the configured educational abort threshold. Error correction and hashing were skipped.
+2,eve_plus_noise,20261217,128,0.02,0.01,True,aborted,28,35,21.428571428571427,80.0,8.571428571428571,100.0,82.6086956521739,,,Observed sample QBER exceeded the configured educational abort threshold. Error correction and hashing were skipped.

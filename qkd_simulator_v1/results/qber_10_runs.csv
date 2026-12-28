@@ -1,0 +1,41 @@
+Run,Condition,Z_QBER_Percent,X_QBER_Percent
+1,Ideal,0.0,0.0
+1,Noise Only,1.96,0.92
+1,Eve Only,25.35,25.55
+1,Eve + Noise,26.23,26.5
+2,Ideal,0.0,0.0
+2,Noise Only,2.21,1.02
+2,Eve Only,23.37,23.92
+2,Eve + Noise,23.81,24.57
+3,Ideal,0.0,0.0
+3,Noise Only,2.37,1.03
+3,Eve Only,24.13,26.48
+3,Eve + Noise,25.79,26.76
+4,Ideal,0.0,0.0
+4,Noise Only,2.03,0.92
+4,Eve Only,24.41,25.28
+4,Eve + Noise,26.88,26.36
+5,Ideal,0.0,0.0
+5,Noise Only,1.93,1.38
+5,Eve Only,24.98,25.49
+5,Eve + Noise,25.41,25.08
+6,Ideal,0.0,0.0
+6,Noise Only,1.91,0.76
+6,Eve Only,24.86,23.88
+6,Eve + Noise,25.64,26.2
+7,Ideal,0.0,0.0
+7,Noise Only,1.94,0.9
+7,Eve Only,26.25,23.66
+7,Eve + Noise,24.55,24.4
+8,Ideal,0.0,0.0
+8,Noise Only,2.3,1.4
+8,Eve Only,25.63,23.94
+8,Eve + Noise,25.59,25.18
+9,Ideal,0.0,0.0
+9,Noise Only,2.29,0.82
+9,Eve Only,24.51,25.49
+9,Eve + Noise,26.4,25.37
+10,Ideal,0.0,0.0
+10,Noise Only,2.13,0.98
+10,Eve Only,26.09,24.54
+10,Eve + Noise,25.66,26.18
