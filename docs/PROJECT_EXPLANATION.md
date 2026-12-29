@@ -36,4 +36,3 @@ After equality, the two reconciled candidates may enter a separate demonstration
 2. Set the phase-flip probability to 0.1 with other noise zero. Compare Z and X in the dashboard.
 3. In the research summary, filter for sampling and compare remaining bits and budget at 10% and 50%. Explain why the largest sample need not give the largest budget.
 4. Run the smoke study twice with the same seed in different output folders. Compare raw CSVs, then change the seed.
-
