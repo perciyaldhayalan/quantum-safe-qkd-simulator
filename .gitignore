@@ -5,3 +5,13 @@ __pycache__/
 .vscode/
 .env
 .DS_Store
+
+.release-env/
+.coverage
+.coverage.*
+.ruff_cache/
+/install.log
+/quantum-safe-qkd-simulator/
+/QKD_project_review.zip
+
+/qkd_simulator_v1/results/smoke/

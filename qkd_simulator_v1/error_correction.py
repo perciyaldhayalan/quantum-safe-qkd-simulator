@@ -66,7 +66,6 @@ def error_correction(alice, bob):
     corrected_bob = bob.copy()
 
     corrected_blocks = 0
-    uncorrectable_blocks = 0
 
     # Process key in blocks of 7 bits
     for start in range(0, len(alice), 7):

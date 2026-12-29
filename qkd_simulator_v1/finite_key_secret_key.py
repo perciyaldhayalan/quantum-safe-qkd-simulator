@@ -47,7 +47,7 @@ def calculate_educational_key_budget(
     This is a teaching calculation only, not a security theorem.
     """
 
-    if remaining_z_bits <= 0:
+    if type(remaining_z_bits) is not int or remaining_z_bits <= 0:
         raise ValueError("Remaining Z bits must be positive.")
 
     if not 0 <= z_bit_error_upper_percent <= 100:
@@ -56,17 +56,18 @@ def calculate_educational_key_budget(
     if not 0 <= phase_error_upper_percent <= 100:
         raise ValueError("Phase-error upper bound must be 0 to 100 percent.")
 
-    if error_correction_efficiency < 1:
+    if not math.isfinite(error_correction_efficiency) or error_correction_efficiency < 1:
         raise ValueError("Error-correction efficiency must be at least 1.")
 
-    if finite_size_reserve_bits < 0:
+    if type(finite_size_reserve_bits) is not int or finite_size_reserve_bits < 0:
         raise ValueError("Finite-size reserve cannot be negative.")
 
     q_bit = z_bit_error_upper_percent / 100
     q_phase = phase_error_upper_percent / 100
 
-    h_bit = binary_entropy(q_bit)
-    h_phase = binary_entropy(q_phase)
+    # Maximise entropy over the whole admissible interval [0, upper].
+    h_bit = binary_entropy(min(q_bit, 0.5))
+    h_phase = binary_entropy(min(q_phase, 0.5))
 
     privacy_term = math.floor(
         remaining_z_bits * (1 - h_phase)
