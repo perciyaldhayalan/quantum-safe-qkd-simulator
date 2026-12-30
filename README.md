@@ -28,12 +28,13 @@ From the repository root in PowerShell, run
 .\.venv\Scripts\python.exe -m ruff check --select E9,F qkd_simulator_v1
 Set-Location qkd_simulator_v1
 ..\.venv\Scripts\python.exe run_experiments.py --runs 2 --qubits 256 --seed 20261229
-..\.venv\Scripts\python.exe study.py
-..\.venv\Scripts\python.exe study.py --research --seed 20261229 --output results/repeat
-..\.venv\Scripts\python.exe study.py --render-only --output results/repeat
+$run = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
+..\.venv\Scripts\python.exe study.py --output "results/smoke/$run"
+..\.venv\Scripts\python.exe study.py --research --seed 20261229 --output "results/repeat/$run"
+..\.venv\Scripts\python.exe study.py --render-only --output "results/repeat/$run"
 ```
 
-The short runner writes timestamped CSV and JSON under results/generated. The smoke study uses three runs and a nominal 512 signals. The full study uses ten runs per setting with a nominal 10,000 signals. Each study writes raw.csv, summary.csv, eight figures and report.md. Rendering reads only the raw table. Choose a fresh output directory to preserve earlier runs. The default research directory contains the checked-in evidence.
+The short runner writes timestamped CSV and JSON under results/generated. The smoke study uses three runs and a nominal 512 signals. The full study uses ten runs per setting with a nominal 10,000 signals. Each study writes raw.csv, summary.csv, eight figures and report.md. Rendering reads only the raw table. Choose a fresh output directory to preserve earlier runs. The default output directories are `results/smoke` and `results/repeat`. A new simulation refuses to replace an existing raw.csv. Use `--render-only` to rebuild the summary, figures and report from that file. The original evidence lives in `results/research`.
 
 ## What the simulator measures
 
@@ -70,7 +71,24 @@ The simulation omits optical loss, detector behaviour, authenticated classical c
 
 ## Validation
 
-The original 28 tests passed before changes. Windows Python 3.11.9 passed 43 tests after changes, including a Streamlit AppTest run of all four scenarios and invalid seed handling. Statement coverage was 31% across the integrated folder including standalone examples, 92% for the pipeline and 95% for the dashboard. GitHub Actions targets Python 3.11 and 3.12. Remote checks are pending. Research runs stay outside CI.
+The original 28 tests passed before changes. Windows Python 3.11.9 passed 46 tests after changes, including a Streamlit AppTest run of all four scenarios and invalid seed handling. Statement coverage was 31% across the integrated folder including standalone examples, 92% for the pipeline and 95% for the dashboard. GitHub Actions targets Python 3.11 and 3.12. Remote checks are pending. Research runs stay outside CI.
+
+### Reproduction check
+
+On 30 December 2026 the same seed reproduced both CSVs, the Markdown report and all eight plots byte for byte on Windows. This checks reproducibility with the same random inputs. It adds no independent statistical observations. The test suite also recomputes error percentages from counts, checks sample removal and compares the published summary with the raw data.
+
+After the PowerShell commands above, run this from `qkd_simulator_v1` to compare your files.
+
+```powershell
+Get-ChildItem results/research -File | ForEach-Object {
+    $copy = Join-Path "results/repeat/$run" $_.Name
+    if ((Get-FileHash $_.FullName).Hash -ne (Get-FileHash $copy -ErrorAction Stop).Hash) {
+        Write-Warning "Different bytes in $copy"
+    }
+}
+```
+
+Text line endings, rendering libraries and fonts can change file hashes across machines. Inspect numerical differences in the CSVs separately from changes in presentation.
 
 ## Reading
 

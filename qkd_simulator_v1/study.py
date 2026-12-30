@@ -194,12 +194,17 @@ def main():
     parser.add_argument("--seed", type=int, default=20261229)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    folder = args.output or Path("results") / ("research" if args.research else "smoke")
+    folder = args.output or Path("results") / ("repeat" if args.research else "smoke")
+    raw = folder / "raw.csv"
+    if args.render_only and not raw.is_file():
+        parser.error(f"Missing {raw}. Run the study first or specify --output.")
+    if not args.render_only and raw.exists():
+        parser.error(f"{raw} already exists. Choose a fresh --output or use --render-only.")
     folder.mkdir(parents=True, exist_ok=True)
     if not args.render_only:
         n, runs = (10000, 10) if args.research else (512, 3)
         pd.DataFrame(records(n, runs, args.seed)).to_csv(
-            folder / "raw.csv", index=False
+            raw, index=False, mode="x"
         )
     render(folder)
 

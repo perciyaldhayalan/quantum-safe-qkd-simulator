@@ -6,10 +6,26 @@ from streamlit.testing.v1 import AppTest
 
 import main_qkd
 from qkd_pipeline import PipelineConfig, run_pipeline
-from study import records, summarize
+from study import main, records, summarize
 from finite_key_secret_key import calculate_educational_key_budget
 from finite_key_parameter_estimation import serfling_remaining_error_bound
 from toeplitz_privacy_amplification import toeplitz_hash
+
+
+@pytest.mark.parametrize("render_only", [False, True])
+def test_study_file_guard(tmp_path, monkeypatch, capsys, render_only):
+    raw = tmp_path / "raw.csv"
+    argv = ["study.py", "--output", str(tmp_path)]
+    if render_only:
+        argv.append("--render-only")
+    else:
+        raw.write_text("original")
+    monkeypatch.setattr("sys.argv", argv)
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 2
+    assert str(raw) in capsys.readouterr().err
+    assert not raw.exists() if render_only else raw.read_text() == "original"
 
 
 def test_mismatch():
@@ -66,6 +82,24 @@ def test_budget_and_counts():
         serfling_remaining_error_bound(0.5, 10, 20, 0.01)
     with pytest.raises(ValueError):
         toeplitz_hash([1.0], [1], 1)
+
+
+def test_published_study():
+    folder = Path(__file__).parents[1] / "results" / "research"
+    raw = pd.read_csv(folder / "raw.csv")
+    assert len(raw) == 290 and raw.experiment.is_unique and raw.seed.is_unique
+    assert raw.transmitted.sum() == 2_775_000
+    assert raw.groupby(["study", "setting"]).size().eq(10).all()
+    assert (raw.sifted == raw.sifted_z + raw.sifted_x).all()
+    assert (raw.remaining + raw.sample_size == raw.sifted_z).all()
+    for basis in ("z", "x"):
+        counts = raw["sifted_" + basis]
+        errors = raw[basis + "_errors"]
+        assert errors.between(0, counts).all()
+        assert (raw[basis] - 100 * errors / counts).abs().lt(1e-10).all()
+    pd.testing.assert_frame_equal(
+        summarize(raw), pd.read_csv(folder / "summary.csv"), atol=1e-10, rtol=1e-10
+    )
 
 
 def test_statistics():

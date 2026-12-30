@@ -15,3 +15,5 @@ __pycache__/
 /QKD_project_review.zip
 
 /qkd_simulator_v1/results/smoke/
+/qkd_simulator_v1/results/repeat/
+/qkd_simulator_v1/results/generated/validation_*
