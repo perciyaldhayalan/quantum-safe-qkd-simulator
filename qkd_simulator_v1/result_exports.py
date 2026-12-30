@@ -8,6 +8,10 @@ def build_result_row(result: dict) -> dict:
     return {
         "Scenario": result["scenario"],
         "Status": result["status"],
+        "Z diagnostic QBER (%)": result["qber"]["z_full_diagnostic_percent"],
+        "Seed": result["config"]["seed"],
+        "Intercepted": result["counts"]["intercepted"],
+        "Remaining Z": pe.get("z_remaining_bits"),
         "Transmitted": result["counts"]["transmitted"],
         "Sifted Z": result["counts"]["sifted_z"],
         "Sifted X": result["counts"]["sifted_x"],
@@ -20,7 +24,7 @@ def build_result_row(result: dict) -> dict:
         "Parity queries": ec.get("parity_queries"),
         "PA requested bits": result["config"].get("pa_output_length"),
         "PA actual bits": pa.get("actual_output_length"),
-        "Final keys match": pa.get("alice_bob_match"),
+        "Demo hashes match": pa.get("alice_bob_match"),
     }
 
 

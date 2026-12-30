@@ -84,8 +84,6 @@ def run_one_size(n):
         )
 
         z_sample = experiment["z_sample"]
-        x_alice = experiment["x_alice"] if "x_alice" in experiment else None
-        x_bob = experiment["x_bob"] if "x_bob" in experiment else None
 
         # Current main_qkd.run_experiment returns X-basis lengths and
         # phase_estimation, but not raw X vectors. Reconstructing the

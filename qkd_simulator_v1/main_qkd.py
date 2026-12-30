@@ -44,7 +44,9 @@ def generate_random_bits(n, seed=None):
 # STEP 2: QUANTUM NOISE MODEL
 # ==========================================
 
-def create_noise_model(depol_prob, flip_prob):
+def create_noise_model(depol_prob, flip_prob, phase_prob=0.0):
+    if type(phase_prob) not in (float, int) or not 0 <= phase_prob <= 1:
+        raise ValueError("Invalid phase-flip probability.")
 
     if (not isinstance(depol_prob, (int, float))
             or not isinstance(flip_prob, (int, float))
@@ -54,7 +56,7 @@ def create_noise_model(depol_prob, flip_prob):
 
     noise_model = NoiseModel()
 
-    if depol_prob > 0 or flip_prob > 0:
+    if depol_prob > 0 or flip_prob > 0 or phase_prob > 0:
 
         depol = depolarizing_error(depol_prob, 1)
 
@@ -64,6 +66,10 @@ def create_noise_model(depol_prob, flip_prob):
         ])
 
         combined_error = depol.compose(flip)
+        if phase_prob:
+            combined_error = combined_error.compose(
+                pauli_error([("Z", phase_prob), ("I", 1 - phase_prob)])
+            )
 
         noise_model.add_all_qubit_quantum_error(
             combined_error,
@@ -642,3 +648,23 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+def measure_groups(bits, bases, targets, depol, flip, phase, seed):
+    """Batch identical preparations and measurements into independent Aer shots."""
+    groups = {}
+    for i, state in enumerate(zip(bits, bases, targets, strict=True)):
+        groups.setdefault(state, []).append(i)
+    backend = AerSimulator(method="stabilizer", max_parallel_threads=1,
+                           noise_model=create_noise_model(depol, flip, phase))
+    # Aer can advance the seed once per noisy shot. Reserve disjoint ranges.
+    stride = 1 << 24
+    if len(bits) >= stride:
+        raise ValueError("Grouped execution supports fewer than 2**24 signals.")
+    outputs = [0] * len(bits)
+    for index, ((bit, basis, target), positions) in enumerate(groups.items()):
+        circuit = create_alice_circuits([bit], [basis], [target])[0]
+        result = backend.run(circuit, shots=len(positions), memory=True,
+                             seed_simulator=None if seed is None else (seed + index) * stride).result()
+        for pos, value in zip(positions, result.get_memory(), strict=True):
+            outputs[pos] = int(value)
+    return outputs

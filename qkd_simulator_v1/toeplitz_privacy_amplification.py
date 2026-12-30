@@ -14,10 +14,10 @@ def toeplitz_hash(input_key, seed, output_length):
     if input_length < 1:
         raise ValueError("Input key cannot be empty.")
 
-    if any(bit not in (0, 1) for bit in input_key):
+    if any(type(bit) is not int or bit not in (0, 1) for bit in input_key):
         raise ValueError("Input key must contain only binary bits.")
 
-    if any(bit not in (0, 1) for bit in seed):
+    if any(type(bit) is not int or bit not in (0, 1) for bit in seed):
         raise ValueError("Toeplitz seed must contain only binary bits.")
 
     if type(output_length) is not int:
@@ -61,7 +61,7 @@ def privacy_amplify(alice_key, bob_key, output_length, seed=None):
     if type(output_length) is not int:
         raise ValueError("Output length must be an integer.")
 
-    if any(bit not in (0, 1) for bit in alice_key):
+    if any(type(bit) is not int or bit not in (0, 1) for bit in alice_key):
         raise ValueError("Keys must contain only binary bits.")
 
     input_length = len(alice_key)

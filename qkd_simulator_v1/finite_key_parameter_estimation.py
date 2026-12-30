@@ -38,6 +38,8 @@ def serfling_remaining_error_bound(
     fraction of errors in the remaining population.
     """
 
+    if any(type(x) is not int for x in (sample_size, remaining_size, sample_errors)):
+        raise ValueError("Counts must be integers.")
     if sample_size <= 0:
         raise ValueError("Sample size must be positive.")
 
@@ -60,7 +62,7 @@ def serfling_remaining_error_bound(
         ) / (
             2 * sample_size * population_size
         )
-        * math.log(1 / epsilon)
+        * (-math.log(epsilon))
     )
 
     population_rate_upper = min(1.0, observed_rate + deviation)

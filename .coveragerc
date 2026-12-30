@@ -1,0 +1,3 @@
+[run]
+source = qkd_simulator_v1
+omit = */tests/*, */.venv/*

@@ -1,3 +1,5 @@
+> Historical project notes. See the [current installation, results and release status](../README.md).
+
 # BB84 Quantum Key Distribution Simulator
 
 An educational Python/Qiskit simulator for the BB84 prepare-and-measure protocol. It demonstrates state preparation, basis sifting, intercept-resend eavesdropping, simple channel noise, finite-sample estimation examples, Cascade-inspired reconciliation, and Toeplitz hashing.
@@ -117,7 +119,7 @@ Files are written under `results/generated/` with UTC timestamped names. CSV row
 - `run_experiments.py`: reproducible scenario runner.
 - `docs/`: architecture diagrams.
 - `results/`: historical and generated result artifacts.
-- Root-level Python modules in the parent repository are retained introductory copies; the integrated application is this folder.
+- Early scripts are archived in ../legacy; the integrated application is this folder.
 
 ## Security and model limitations
 

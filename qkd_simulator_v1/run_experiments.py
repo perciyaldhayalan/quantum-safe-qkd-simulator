@@ -26,12 +26,12 @@ def run_study(n_qubits: int, runs: int, seed: int, output_dir: Path) -> tuple[Pa
     raw_records = []
     for run_index in range(runs):
         for scenario_index, (name, (eve, depol, flip)) in enumerate(SCENARIOS.items()):
-            run_seed = seed + run_index * len(SCENARIOS) + scenario_index
+            run_seed = seed + 64 * (run_index * len(SCENARIOS) + scenario_index)
             config = PipelineConfig(
                 n_qubits=n_qubits,
                 depol_prob=depol,
                 flip_prob=flip,
-                eve_enabled=eve,
+                eve_enabled=eve, grouped=True, interception_prob=float(eve),
                 sample_fraction=0.20,
                 seed=run_seed,
                 pa_output_length=None,
@@ -39,6 +39,7 @@ def run_study(n_qubits: int, runs: int, seed: int, output_dir: Path) -> tuple[Pa
             result = run_pipeline(config)
             pe = result["parameter_estimation"] or {}
             row = {
+                **result["config"], **result["counts"],
                 "run": run_index + 1,
                 "scenario": name,
                 "seed": run_seed,
